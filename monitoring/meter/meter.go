@@ -49,11 +49,14 @@ var defaultMeter metric.Meter
 //
 // It returns the created Meter.
 //
+// Options ([WithProducers], [WithReaderOptions], [WithMeterProviderOptions]) customise the MeterProvider.
+// Calling it without options keeps the defaults.
+//
 // For learning more about the Otel Metrics Data Model, please reference to https://opentelemetry.io/docs/specs/otel/metrics/data-model
-func StartDefaultMeter(ctx context.Context) (metric.Meter, error) {
+func StartDefaultMeter(ctx context.Context, opts ...Option) (metric.Meter, error) {
 	cfg := config.NewMonitoringConfig()
 
-	err := initializeMeterProvider(ctx, cfg)
+	err := initializeMeterProvider(ctx, cfg, opts...)
 	if err != nil {
 		return noop.Meter{}, err
 	}

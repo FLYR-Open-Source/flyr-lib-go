@@ -25,6 +25,7 @@ package meter // import "github.com/FLYR-Open-Source/flyr-lib-go/monitoring/mete
 import (
 	"context"
 	"errors"
+	"time"
 
 	"github.com/FLYR-Open-Source/flyr-lib-go/internal/config"
 	"go.opentelemetry.io/otel"
@@ -74,8 +75,8 @@ func getExporter(ctx context.Context, cfg config.MonitoringConfig) (sdkmetric.Ex
 // including a resource that describes the service, version, environment, and tenant.
 // This MeterProvider is also set as the global meter provider for OpenTelemetry.
 //
-// It returns an error if any occurred.
-func initializeMeterProvider(ctx context.Context, cfg config.Monitoring) error {
+// Caller supplied options are applied after the defaults. It returns an error if any occurred.
+func initializeMeterProvider(ctx context.Context, cfg config.Monitoring, opts ...Option) error {
 	if cfg.Service() == "" {
 		otel.SetMeterProvider(noop.NewMeterProvider())
 		return nil
@@ -102,16 +103,22 @@ func initializeMeterProvider(ctx context.Context, cfg config.Monitoring) error {
 		return err
 	}
 
-	interval := cfg.MetricsInterval()
-
-	mt := sdkmetric.NewMeterProvider(
-		sdkmetric.WithReader(sdkmetric.NewPeriodicReader(exporter, sdkmetric.WithInterval(interval))),
-		sdkmetric.WithResource(resourceInfo),
-	)
-
-	otel.SetMeterProvider(mt)
+	otel.SetMeterProvider(newMeterProvider(exporter, resourceInfo, cfg.MetricsInterval(), newOptions(opts)))
 
 	return nil
+}
+
+// newMeterProvider builds the MeterProvider with a periodic reader around the exporter.
+// The caller options come after the defaults, so they win on a conflict.
+func newMeterProvider(exporter sdkmetric.Exporter, res *resource.Resource, interval time.Duration, o *options) *sdkmetric.MeterProvider {
+	readerOpts := append([]sdkmetric.PeriodicReaderOption{sdkmetric.WithInterval(interval)}, o.readerOpts...)
+
+	providerOpts := append([]sdkmetric.Option{
+		sdkmetric.WithReader(sdkmetric.NewPeriodicReader(exporter, readerOpts...)),
+		sdkmetric.WithResource(res),
+	}, o.providerOpts...)
+
+	return sdkmetric.NewMeterProvider(providerOpts...)
 }
 
 // ShutdownMeterProvider gracefully shuts down the global MeterProvider.

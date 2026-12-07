@@ -22,4 +22,7 @@
 
 // Package meter provides a simple way to create a new Otel Meter provider.
 // The package also provides an easy way to publish metrics to the Otel collector.
+//
+// The MeterProvider can be customised with options, see [WithProducers], [WithReaderOptions] and
+// [WithMeterProviderOptions].
 package meter
