@@ -25,6 +25,7 @@ package meter
 import (
 	"context"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -89,9 +90,16 @@ func (e *capturingExporter) metricNames() map[string]bool {
 	return e.metrics
 }
 
-type fakeProducer struct{ scope string }
+type fakeProducer struct {
+	scope string
+	calls *atomic.Int64
+}
 
 func (p fakeProducer) Produce(context.Context) ([]metricdata.ScopeMetrics, error) {
+	if p.calls != nil {
+		p.calls.Add(1)
+	}
+
 	return []metricdata.ScopeMetrics{{
 		Scope: instrumentationScope(p.scope),
 		Metrics: []metricdata.Metrics{{
@@ -155,13 +163,28 @@ func TestNewMeterProviderOptions(t *testing.T) {
 func TestStartDefaultMeterWithOptions(t *testing.T) {
 	ctx := context.Background()
 
-	t.Run("AcceptsOptions", func(t *testing.T) {
+	t.Run("OptionsReachProvider", func(t *testing.T) {
 		cfg := config.NewMonitoringConfig()
 		cfg.ServiceCfg = "test-service"
 		cfg.TestExporterCfg = true
 
-		require.NoError(t, initializeMeterProvider(ctx, cfg, WithProducers(fakeProducer{scope: "x"})))
+		var calls atomic.Int64
+		require.NoError(t, initializeMeterProvider(ctx, cfg, WithProducers(fakeProducer{scope: "x", calls: &calls})))
 		require.NoError(t, ShutdownMeterProvider(ctx))
+		require.Positive(t, calls.Load())
+	})
+
+	t.Run("StartDefaultMeterOptionsReachProvider", func(t *testing.T) {
+		config.ResetMonitoringConfig()
+		t.Cleanup(config.ResetMonitoringConfig)
+		t.Setenv("OTEL_SERVICE_NAME", "test-service")
+		t.Setenv("OTEL_EXPORTER_OTLP_TEST", "true")
+
+		var calls atomic.Int64
+		_, err := StartDefaultMeter(ctx, WithProducers(fakeProducer{scope: "x", calls: &calls}))
+		require.NoError(t, err)
+		require.NoError(t, ShutdownMeterProvider(ctx))
+		require.Positive(t, calls.Load())
 	})
 
 	t.Run("EmptyServiceNameStaysNoop", func(t *testing.T) {
