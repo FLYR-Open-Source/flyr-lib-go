@@ -14,6 +14,7 @@ The monitoring package is built on [OpenTelemetry](https://opentelemetry.io/) an
     - [Middleware](#middleware)
 4. [Metrics](#metrics)
     - [Use of the Metrics](#use-of-the-metrics)
+    - [Customising the Meter Provider](#customising-the-meter-provider)
 5. [Kubernetes Setup](#kubernetes-setup)
 6. [Examples](#examples)
 7. [Otel Documentation](#otel-documentation)
@@ -134,6 +135,26 @@ Also, you can find examples of the Metrics in the [examples](#examples).
 ### Use of the Metrics
 
 The library let's you initialise a Meter. This initialised Meter will be used internally by the library to help you send custom metrics. This library provides wrappers for all the available Metric Types. This is done because we want to "force" the developers to always include description and Unit on the custom metrics, so they are self explanatory.
+
+### Customising the Meter Provider
+
+`meter.StartDefaultMeter(ctx, opts...)` accepts optional functional options. Calling it without options keeps the defaults. Options are applied after the library defaults, so they win on a conflict, and they have no effect when `OTEL_SERVICE_NAME` is empty (a noop provider is installed then).
+
+| Option                                      | Description                                                                                  |
+|---------------------------------------------|----------------------------------------------------------------------------------------------|
+| `meter.WithProducers(...sdkmetric.Producer)`| Attaches external metric producers to the periodic reader.                                   |
+| `meter.WithReaderOptions(...)`              | Adds `sdkmetric.PeriodicReaderOption`s to the periodic reader (for example another interval).|
+| `meter.WithMeterProviderOptions(...)`       | Adds `sdkmetric.Option`s to the MeterProvider (for example views or extra readers).          |
+
+For example, the OpenTelemetry Go runtime instrumentation emits `go.schedule.duration` and `go.memory.gc.pause.duration` only through a producer:
+
+```go
+import "go.opentelemetry.io/contrib/instrumentation/runtime"
+
+_, err := meter.StartDefaultMeter(ctx, meter.WithProducers(runtime.NewProducer()))
+```
+
+Set `OTEL_GO_X_RUNTIME_METRICS_OPTIN=go.memory.gc.pause.duration` to enable the GC pause metric, and start the runtime instrumentation itself with `runtime.Start()`.
 
 ## Environment Variables
 
