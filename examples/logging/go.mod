@@ -2,7 +2,7 @@ module github.com/FLYR-Open-Source/flyr-lib-go/examples/logging
 
 go 1.27.4
 
-require github.com/FLYR-Open-Source/flyr-lib-go v1.10.0
+require github.com/FLYR-Open-Source/flyr-lib-go v1.11.0
 
 require (
 	github.com/caarlos0/env/v11 v11.4.2 // indirect
@@ -19,8 +19,8 @@ require (
 	go.opentelemetry.io/otel/metric v1.47.0 // indirect
 	go.opentelemetry.io/otel/sdk v1.47.0 // indirect
 	go.opentelemetry.io/otel/trace v1.47.0 // indirect
-	golang.org/x/sys v0.49.0 // indirect
-	golang.org/x/text v0.43.0 // indirect
+	golang.org/x/sys v0.50.0 // indirect
+	golang.org/x/text v0.44.0 // indirect
 )
 
 replace github.com/FLYR-Open-Source/flyr-lib-go => ../..

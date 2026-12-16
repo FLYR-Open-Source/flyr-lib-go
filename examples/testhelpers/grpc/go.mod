@@ -6,7 +6,7 @@ replace github.com/FLYR-Open-Source/flyr-lib-go => ../../..
 
 require (
 	cloud.google.com/go/logging v1.21.1
-	github.com/FLYR-Open-Source/flyr-lib-go v1.10.0
+	github.com/FLYR-Open-Source/flyr-lib-go v1.11.0
 	google.golang.org/api v0.317.0
 	google.golang.org/genproto v0.0.0-20261012220534-4341edf3f941
 	google.golang.org/grpc v1.85.0
