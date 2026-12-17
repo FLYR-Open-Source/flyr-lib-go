@@ -73,7 +73,7 @@ jobs:
       with:
         args: '-no-fail -fmt sarif -out gosec-results.sarif ./...'
     - name: Upload GoSec scan to GitHub Security
-      uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+      uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
       with:
         sarif_file: gosec-results.sarif
     - name: Upload Artifact
@@ -100,7 +100,7 @@ jobs:
         output: "trivy-results-fs.sarif"
         trivyignores: .trivyignore
     - name: Upload Trivy scan to GitHub Security
-      uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+      uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
       with:
         sarif_file: trivy-results-fs.sarif
     - name: Upload Artifact
