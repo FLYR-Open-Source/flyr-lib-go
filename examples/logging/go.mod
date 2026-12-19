@@ -1,6 +1,6 @@
 module github.com/FLYR-Open-Source/flyr-lib-go/examples/logging
 
-go 1.27.4
+go 1.27.5
 
 require github.com/FLYR-Open-Source/flyr-lib-go v1.11.0
 
