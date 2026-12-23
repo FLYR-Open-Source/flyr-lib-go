@@ -5,7 +5,7 @@ go 1.27.4
 replace github.com/FLYR-Open-Source/flyr-lib-go => ../../..
 
 require (
-	cloud.google.com/go/logging v1.21.1
+	cloud.google.com/go/logging v1.22.0
 	github.com/FLYR-Open-Source/flyr-lib-go v1.11.0
 	google.golang.org/api v0.319.0
 	google.golang.org/genproto v0.0.0-20261123191846-1e707ab9fbc2
@@ -41,6 +41,6 @@ require (
 	golang.org/x/sys v0.51.0 // indirect
 	golang.org/x/text v0.45.0 // indirect
 	golang.org/x/time v0.16.0 // indirect
-	google.golang.org/genproto/googleapis/api v0.0.0-20261123191846-1e707ab9fbc2 // indirect
+	google.golang.org/genproto/googleapis/api v0.0.0-20261208174415-ec42e8b014cb // indirect
 	google.golang.org/genproto/googleapis/rpc v0.0.0-20261208174415-ec42e8b014cb // indirect
 )
