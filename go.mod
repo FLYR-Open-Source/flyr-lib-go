@@ -1,6 +1,6 @@
 module github.com/FLYR-Open-Source/flyr-lib-go
 
-go 1.27.4
+go 1.27.5
 
 require (
 	cloud.google.com/go/pubsub/v2 v2.10.0
